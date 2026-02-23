@@ -1774,9 +1774,9 @@ static int aio_poll_cancel(struct kiocb *iocb)
 
 	if (poll_iocb_lock_wq(req)) {
 		WRITE_ONCE(req->cancelled, true);
-		if (!req->work_scheduled) {
+		if (!READ_ONCE(req->work_scheduled)) {
 			schedule_work(&aiocb->poll.work);
-			req->work_scheduled = true;
+			WRITE_ONCE(req->work_scheduled, true);
 		}
 		poll_iocb_unlock_wq(req);
 	} /* else, the request was force-cancelled by POLLFREE already */
